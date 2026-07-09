@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Ссылка на иконку приложения для экрана Домой -->
+    <link rel="apple-touch-icon" href="https://images.unsplash.com/photo-1543002588-bfa74002ed7e?q=80&w=180&auto=format&fit=crop">
+    <!-- Подключаем легкую библиотеку для салюта (конфетти) -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <title>Мой Книжный Год ✨</title>
     <style>
         :root {
@@ -12,6 +16,50 @@
             --text-muted: #7a6f66;
             --accent: #800020; 
             --border-radius: 16px;
+            --calendar-cell-bg: #f5f0e6;
+            --border-color: rgba(232, 226, 213, 0.6);
+            --modal-bg: #ffffff;
+            --input-bg: #fdfdfb;
+        }
+
+        /* АВТОМАТИЧЕСКАЯ ТЕМНАЯ ТЕМА */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #121212;
+                --card-bg: #1e1e1e;
+                --text-main: #e0e0e0;
+                --text-muted: #a0a0a0;
+                --calendar-cell-bg: #2a2a2a;
+                --border-color: rgba(255, 255, 255, 0.1);
+                --modal-bg: #1e1e1e;
+                --input-bg: #2d2d2d;
+            }
+            .filter-btn {
+                background-color: #2a2a2a !important;
+                color: var(--text-main) !important;
+            }
+            .filter-btn.active {
+                background-color: var(--accent) !important;
+                color: white !important;
+            }
+            .day-cell.today-highlight {
+                background-color: #2a2518 !important;
+            }
+            .view-description {
+                background: #252525 !important;
+                border-left-color: #444 !important;
+            }
+            .quote-item {
+                background: #2a2520 !important;
+            }
+            .delete-btn {
+                background: rgba(0, 0, 0, 0.6) !important;
+                color: #fff !important;
+            }
+            .edit-btn, .btn-cancel {
+                background: #2a2a2a !important;
+                color: var(--text-main) !important;
+            }
         }
 
         body {
@@ -19,7 +67,7 @@
             background-color: var(--bg-color);
             color: var(--text-main);
             margin: 0;
-            padding: 30px 16px 180px 16px;
+            padding: 30px 16px 140px 16px;
         }
 
         header {
@@ -57,6 +105,7 @@
             transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
+        /* ТЕГИ-ФИЛЬТРЫ НАВЕРХУ */
         .filters-container {
             display: flex;
             gap: 8px;
@@ -86,12 +135,59 @@
             box-shadow: 0 4px 10px rgba(128, 0, 32, 0.2);
         }
 
+        /* ИНТЕРАКТИВНЫЙ ТАЙМЕР ЧТЕНИЯ */
+        .timer-box {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 14px 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.02);
+            border: 1px solid var(--border-color);
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .timer-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .timer-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .timer-display {
+            font-size: 1.4rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+        .timer-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+        .timer-btn:active {
+            transform: scale(0.95);
+        }
+        .timer-btn.stop-btn {
+            background-color: var(--text-muted);
+        }
+
         .habit-tracker-box {
             background-color: var(--card-bg);
             border-radius: var(--border-radius);
             padding: 16px;
             box-shadow: 0 4px 16px rgba(0,0,0,0.02);
-            border: 1px solid rgba(232, 226, 213, 0.6);
+            border: 1px solid var(--border-color);
             margin-bottom: 30px;
         }
 
@@ -155,7 +251,7 @@
             font-size: 0.85rem;
             font-weight: 600;
             color: var(--text-main);
-            background-color: #f5f0e6;
+            background-color: var(--calendar-cell-bg);
             cursor: pointer;
             transition: all 0.2s ease;
             user-select: none;
@@ -197,7 +293,7 @@
             display: flex;
             flex-direction: column;
             position: relative;
-            border: 1px solid rgba(232, 226, 213, 0.5);
+            border: 1px solid var(--border-color);
             cursor: pointer;
         }
 
@@ -248,6 +344,7 @@
             text-overflow: ellipsis;
         }
 
+        /* СТИЛИ ДЛЯ ЦВЕТНЫХ ТЕГОВ */
         .book-tag {
             align-self: flex-start;
             font-size: 0.7rem;
@@ -339,7 +436,7 @@
         }
 
         .modal {
-            background: white;
+            background: var(--modal-bg);
             padding: 25px 20px 40px 20px;
             border-top-left-radius: 24px;
             border-top-right-radius: 24px;
@@ -376,7 +473,8 @@
             box-sizing: border-box;
             font-family: inherit;
             font-size: 1rem;
-            background-color: #fdfdfb;
+            background-color: var(--input-bg);
+            color: var(--text-main);
         }
 
         .date-row {
@@ -393,20 +491,11 @@
             margin-top: 24px;
         }
 
-        .controls-container {
+        .btn-add {
             position: fixed;
             bottom: 30px;
             left: 50%;
             transform: translateX(-50%);
-            width: 85%;
-            max-width: 320px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            z-index: 10;
-        }
-
-        .btn-add {
             background-color: var(--accent);
             color: white;
             border: none;
@@ -416,26 +505,9 @@
             cursor: pointer;
             font-weight: 600;
             box-shadow: 0 10px 25px rgba(128, 0, 32, 0.3);
-            width: 100%;
-        }
-
-        .backup-buttons {
-            display: flex;
-            gap: 8px;
-            width: 100%;
-        }
-
-        .btn-backup {
-            flex: 1;
-            background-color: #f0ebe1;
-            color: var(--text-main);
-            border: 1px solid #e0dacb;
-            padding: 8px 0;
-            font-size: 0.75rem;
-            border-radius: 20px;
-            cursor: pointer;
-            font-weight: 600;
-            text-align: center;
+            z-index: 10;
+            width: 85%;
+            max-width: 320px;
         }
 
         .btn-cancel, .btn-save, .btn-close-view {
@@ -512,7 +584,7 @@
         .view-description {
             font-size: 0.95rem;
             line-height: 1.5;
-            color: #4a4035;
+            color: var(--text-main);
             background: #fcfbf9;
             padding: 12px;
             border-radius: 8px;
@@ -523,7 +595,7 @@
             font-size: 0.95rem;
             font-style: italic;
             line-height: 1.4;
-            color: #3d3229;
+            color: var(--text-main);
             background: #f7f3eb;
             padding: 12px 16px;
             border-radius: 12px;
@@ -555,6 +627,7 @@
             <div class="progress-bar" id="progress-bar"></div>
         </div>
 
+        <!-- КНОПКИ ФИЛЬТРАЦИИ ПО ЖАНРАМ -->
         <div class="filters-container">
             <button class="filter-btn active" onclick="filterGenre('all', this)">✨ Все</button>
             <button class="filter-btn" onclick="filterGenre('psychology', this)">🔮 Психология</button>
@@ -566,6 +639,15 @@
         </div>
     </header>
 
+    <!-- ИНТЕРАКТИВНЫЙ ТАЙМЕР ЧТЕНИЯ -->
+    <section class="timer-box">
+        <div class="timer-left">
+            <div class="timer-title">Таймер чтения</div>
+            <div class="timer-display" id="timer-display">00:00</div>
+        </div>
+        <button class="timer-btn" id="timer-btn" onclick="toggleTimer()">Старт</button>
+    </section>
+
     <section class="habit-tracker-box">
         <div class="habit-header">
             <div class="month-navigation">
@@ -573,6 +655,7 @@
                 <h3 class="habit-title" id="habit-month-title">Июль 2026</h3>
                 <button class="month-btn" onclick="changeMonth(1)">»</button>
             </div>
+            <!-- СТРАЙК ПОДРЯД -->
             <div class="habit-streak" id="habit-streak-count">🔥 Страйк: 0 дн.</div>
         </div>
         <div class="calendar-grid" id="calendar-grid"></div>
@@ -584,14 +667,9 @@
     <h2 class="section-title">📌 Хочу прочитать</h2>
     <main class="books-grid" id="wishlist-grid"></main>
 
-    <div class="controls-container">
-        <button class="btn-add" id="open-modal-btn">+ Книга</button>
-        <div class="backup-buttons">
-            <button class="btn-backup" onclick="exportData()">📤 Экспорт</button>
-            <button class="btn-backup" onclick="importData()">📥 Импорт</button>
-        </div>
-    </div>
+    <button class="btn-add" id="open-modal-btn">+ Книга</button>
 
+    <!-- Модалка добавления -->
     <div class="modal-overlay" id="modal-overlay">
         <div class="modal">
             <h2>Добавить в трекер</h2>
@@ -613,6 +691,7 @@
                 <input type="text" id="author" placeholder="Лоран Гунель">
             </div>
 
+            <!-- ВЫБОР ЖАНРА -->
             <div class="form-group">
                 <label>Жанр / Категория</label>
                 <select id="book-genre">
@@ -673,10 +752,12 @@
         </div>
     </div>
 
+    <!-- Модалка просмотра и редактирования -->
     <div class="modal-overlay" id="view-modal-overlay">
         <div class="modal">
             <button class="edit-btn" id="edit-mode-btn" onclick="toggleEditMode()">✏️</button>
 
+            <!-- РЕЖИМ ПРОСМОТРА -->
             <div id="view-info-block">
                 <div class="view-book-header">
                     <div class="view-book-cover" id="view-cover"></div>
@@ -703,6 +784,7 @@
                 <button class="btn-close-view" id="close-view-btn">Закрыть</button>
             </div>
 
+            <!-- РЕЖИМ РЕДАКТИРОВАНИЯ -->
             <div id="view-edit-form">
                 <h2>Редактирование</h2>
                 <div class="form-group">
@@ -816,12 +898,84 @@
         let activeViewList = 'read'; 
         let displayedDate = new Date(); 
 
+        // Переменные для таймера
+        let timerSeconds = 0;
+        let timerInterval = null;
+        let isTimerRunning = false;
+
         let books = JSON.parse(localStorage.getItem('my_read_books_v5_genres')) || JSON.parse(localStorage.getItem('my_read_books_v4_dates')) || [];
         let wishlist = JSON.parse(localStorage.getItem('my_wish_books_v2_genres')) || JSON.parse(localStorage.getItem('my_wish_books_v1')) || [];
         let readDates = JSON.parse(localStorage.getItem('my_reading_habit_dates')) || [];
 
         books.forEach(b => { if(!b.genre) b.genre = 'other'; });
         wishlist.forEach(b => { if(!b.genre) b.genre = 'other'; });
+
+        // АНИМАЦИЯ САЛЮТА ПОДРЯД (КОНФЕТТИ)
+        function triggerCelebration() {
+            const duration = 2.5 * 1000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 4,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0, y: 0.8 },
+                    colors: ['#800020', '#ffb000', '#fcfaf6']
+                });
+                confetti({
+                    particleCount: 4,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1, y: 0.8 },
+                    colors: ['#800020', '#ffb000', '#fcfaf6']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        // ЛОГИКА ТАЙМЕРА ЧТЕНИЯ
+        function toggleTimer() {
+            const btn = document.getElementById('timer-btn');
+            const display = document.getElementById('timer-display');
+
+            if (!isTimerRunning) {
+                // Старт таймера
+                isTimerRunning = true;
+                btn.innerText = 'Стоп';
+                btn.classList.add('stop-btn');
+                timerInterval = setInterval(() => {
+                    timerSeconds++;
+                    let mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+                    let secs = (timerSeconds % 60).toString().padStart(2, '0');
+                    display.innerText = `${mins}:${secs}`;
+                }, 1000);
+            } else {
+                // Стоп таймера
+                isTimerRunning = false;
+                btn.innerText = 'Старт';
+                btn.classList.remove('stop-btn');
+                clearInterval(timerInterval);
+
+                if (timerSeconds >= 10) {
+                    const todayStr = new Date().toISOString().split('T')[0];
+                    if (!readDates.includes(todayStr)) {
+                        if (confirm(`Вы читали ${Math.floor(timerSeconds / 60)} мин! Отметить сегодняшний день в календаре привычек?`)) {
+                            readDates.push(todayStr);
+                            localStorage.setItem('my_reading_habit_dates', JSON.stringify(readDates));
+                            renderHabitTracker();
+                            triggerCelebration();
+                        }
+                    }
+                }
+                // Сброс
+                timerSeconds = 0;
+                display.innerText = '00:00';
+            }
+        }
 
         function formatDate(dateString) {
             if (!dateString) return '';
@@ -858,6 +1012,7 @@
         function calculateCurrentStreak() {
             if (readDates.length === 0) return 0;
             const sortedDates = [...readDates].map(d => new Date(d)).sort((a,b) => b - a);
+            
             const today = new Date();
             today.setHours(0,0,0,0);
             const yesterday = new Date(today);
@@ -892,6 +1047,7 @@
         function renderHabitTracker() {
             const currentYear = displayedDate.getFullYear();
             const currentMonth = displayedDate.getMonth();
+            
             const today = new Date();
             const todayDateStr = today.toISOString().split('T')[0];
 
@@ -913,6 +1069,7 @@
                 if (readDates.includes(localISODate)) {
                     cell.classList.add('read-done');
                 }
+
                 if (localISODate === todayDateStr) {
                     cell.classList.add('today-highlight');
                 }
@@ -922,6 +1079,7 @@
                         readDates = readDates.filter(d => d !== localISODate);
                     } else {
                         readDates.push(localISODate);
+                        triggerCelebration(); // Хлопушка при ручной отметке дня
                     }
                     localStorage.setItem('my_reading_habit_dates', JSON.stringify(readDates));
                     renderHabitTracker();
@@ -929,6 +1087,7 @@
 
                 calendarGrid.appendChild(cell);
             }
+            
             const currentStreak = calculateCurrentStreak();
             habitStreakCount.innerText = `🔥 Страйк: ${currentStreak} дн.`;
         }
@@ -1030,6 +1189,7 @@
 
                 books.push({ title, author, genre, startDate, endDate, cover, rating, description, quotes, pages });
                 localStorage.setItem('my_read_books_v5_genres', JSON.stringify(books));
+                triggerCelebration(); // Салют при добавлении прочитанной книги
             } else {
                 wishlist.push({ title, author, genre, cover, rating: 0, description: '', quotes: '', startDate: '', endDate: '', pages });
                 localStorage.setItem('my_wish_books_v2_genres', JSON.stringify(wishlist));
@@ -1054,14 +1214,18 @@
         function moveWishToRead(index, event) {
             event.stopPropagation();
             const book = wishlist[index];
+            
             wishlist.splice(index, 1);
             localStorage.setItem('my_wish_books_v2_genres', JSON.stringify(wishlist));
 
             book.rating = 5;
+            // Ставим сегодняшнюю дату как дату завершения чтения
+            book.endDate = new Date().toISOString().split('T')[0];
             books.push(book);
             localStorage.setItem('my_read_books_v5_genres', JSON.stringify(books));
 
             renderBooks();
+            triggerCelebration(); // Салют при нажатии кнопки "Прочитала!"
             openViewModal(books.length - 1, 'read');
             toggleEditMode();
         }
@@ -1137,11 +1301,13 @@
                     document.getElementById('section-quotes').style.display = 'none';
                 }
             }
+
             viewModalOverlay.style.display = 'flex';
         }
 
         function toggleEditMode() {
             const book = activeViewList === 'read' ? books[currentEditingIndex] : wishlist[currentEditingIndex];
+            
             document.getElementById('edit-title').value = book.title;
             document.getElementById('edit-author').value = book.author;
             document.getElementById('edit-genre').value = book.genre || 'other';
@@ -1183,6 +1349,9 @@
                 return;
             }
 
+            // Проверка: если статус меняется на прочитанную из редактирования
+            const wasWish = (activeViewList === 'wish');
+
             if (activeViewList === 'read') {
                 books[currentEditingIndex] = { title, author, genre, startDate, endDate, cover, rating, description, quotes, pages };
                 localStorage.setItem('my_read_books_v5_genres', JSON.stringify(books));
@@ -1190,50 +1359,9 @@
                 wishlist[currentEditingIndex] = { title, author, genre, startDate, endDate, cover, rating, description, quotes, pages };
                 localStorage.setItem('my_wish_books_v2_genres', JSON.stringify(wishlist));
             }
+            
             renderBooks(); 
             openViewModal(currentEditingIndex, activeViewList); 
-        }
-
-        // ФУНКЦИИ ЭКСПОРТА И ИМПОРТА
-        function exportData() {
-            const dataToExport = {
-                books: localStorage.getItem('my_read_books_v5_genres'),
-                wishlist: localStorage.getItem('my_wish_books_v2_genres'),
-                dates: localStorage.getItem('my_reading_habit_dates')
-            };
-            const jsonString = btoa(unescape(encodeURIComponent(JSON.stringify(dataToExport))));
-            
-            const tempInput = document.createElement('textarea');
-            tempInput.value = jsonString;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-            
-            alert('Данные скопированы в буфер обмена! 📤\nТеперь перейдите на свой новый сайт, нажмите "Импорт" и вставьте эту строчку.');
-        }
-
-        function importData() {
-            const jsonString = prompt('Вставьте строчку экспорта, полученную в приложении Koder:');
-            if (!jsonString) return;
-
-            try {
-                const decodedData = JSON.parse(decodeURIComponent(escape(atob(jsonString))));
-                
-                if (decodedData.books) localStorage.setItem('my_read_books_v5_genres', decodedData.books);
-                if (decodedData.wishlist) localStorage.setItem('my_wish_books_v2_genres', decodedData.wishlist);
-                if (decodedData.dates) localStorage.setItem('my_reading_habit_dates', decodedData.dates);
-
-                books = JSON.parse(decodedData.books) || [];
-                wishlist = JSON.parse(decodedData.wishlist) || [];
-                readDates = JSON.parse(decodedData.dates) || [];
-
-                renderBooks();
-                renderHabitTracker();
-                alert('Данные успешно импортированы! 🎉 Полка перенесена.');
-            } catch (e) {
-                alert('Ошибка импорта! Убедитесь, что скопировали строку полностью.');
-            }
         }
 
         function openModal() { modalOverlay.style.display = 'flex'; }
